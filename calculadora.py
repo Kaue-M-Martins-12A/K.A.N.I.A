@@ -1,4 +1,7 @@
-menu = ("""===== CALCULADORA =====
+
+import os
+
+menu = """===== CALCULADORA =====
 
 1 - Somar
 2 - Subtrair
@@ -6,11 +9,7 @@ menu = ("""===== CALCULADORA =====
 4 - Dividir
 5 - Histórico de operações
 0 - Sair
-""")
-
-import os
-
-os.system("cls")
+"""
 
 
 def somar(entrada):
@@ -59,7 +58,7 @@ def montar_historico(entrada, resultado, escolha):
 
     simbolo = simbolos[escolha]
 
-    return f"{f' {simbolo} '.join(map(str, entrada))} = {resultado}"
+    return f" {simbolo} ".join(map(str, entrada)) + f" = {resultado}"
 
 
 historico = []
@@ -72,64 +71,63 @@ operacoes = {
 }
 
 
-while True:
-    print(menu)
-    escolha = input("Escolha uma opção: ")
+def main():
+    while True:
+        os.system("cls" if os.name == "nt" else "clear")
 
-    if escolha == "0":
-        print("Saindo da calculadora...")
-        break
+        print(menu)
+        escolha = input("Escolha uma opção: ")
 
-    elif escolha == "5":
-        print("\n===== HISTÓRICO =====")
+        if escolha == "0":
+            print("Saindo da calculadora...")
+            break
 
-        if not historico:
-            print("Nenhuma operação realizada ainda.")
+        elif escolha == "5":
+            print("\n===== HISTÓRICO =====")
 
-        else:
-            for conta in historico:
-                print(conta)
+            if not historico:
+                print("Nenhuma operação realizada ainda.")
+            else:
+                for conta in historico:
+                    print(conta)
 
-        input("\nPressione ENTER para voltar...")
-        os.system("cls")
-
-
-    elif escolha in operacoes:
-        try:
-            entrada = input("Digite os números separados por espaço: ").split()
-
-            for i in range(len(entrada)):
-                entrada[i] = float(entrada[i])
-        except ValueError:
-            print("Erro: Entrada inválida. Certifique-se de digitar apenas números.")
-            os.system("cls")
+            input("\nPressione ENTER para voltar...")
             continue
 
-        resultado = operacoes[escolha](entrada)
+        elif escolha in operacoes:
+            try:
+                entrada = input(
+                    "Digite os números separados por espaço: "
+                ).split()
 
-        historico.append(
-            montar_historico(entrada, resultado, escolha)
-        )
+                if not entrada:
+                    print("Erro: Digite pelo menos um número.")
+                    input("Pressione ENTER para continuar...")
+                    continue
 
-        print(f"O resultado é: {resultado}")
+                entrada = [float(numero) for numero in entrada]
+
+            except ValueError:
+                print("Erro: Entrada inválida.")
+                input("Pressione ENTER para continuar...")
+                continue
+
+            resultado = operacoes[escolha](entrada)
+
+            if isinstance(resultado, str):
+                print(resultado)
+            else:
+                historico.append(
+                    montar_historico(entrada, resultado, escolha)
+                )
+                print(f"O resultado é: {resultado}")
+
+            input("\nPressione ENTER para continuar...")
+
+        else:
+            print("Opção inválida.")
+            input("Pressione ENTER para continuar...")
 
 
-        continuar = input("\nDeseja fazer outra conta? (s/n): ").lower()
-
-        if continuar == "n":
-            print("Saindo da calculadora...")
-            break
-
-        os.system("cls")
-
-
-    else:
-        print("Opção inválida.")
-
-        continuar = input("\nDeseja fazer outra conta? (s/n): ").lower()
-
-        if continuar == "n":
-            print("Saindo da calculadora...")
-            break
-
-        os.system("cls")
+if __name__ == "__main__":
+    main()

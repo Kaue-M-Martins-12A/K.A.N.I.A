@@ -1,47 +1,88 @@
-import time, os, sys, random
-import from util import escrever_lento
 
-texto = "Iniciando o K.A.N.I.A, aguarde um momento..."
-
+from util import escrever_lento, limpar
+from arquivos import adicionar_nome, ler_nomes, salvar_credencial
+import calculadora
 
 
 def acessar_calculadora():
-    import calculadora
     calculadora.main()
+
 
 def adiciona_nomes():
     nome = input("Digite o nome a ser adicionado: ")
-    with open("dados/nomes.txt", "a") as f:
-        f.write(f"Nome: {nome}\n")
+    adicionar_nome(nome)
+    escrever_lento("Nome adicionado com sucesso!")
 
-def ler_nomes():
-    with open("dados/nomes.txt", "r") as f:
-        nomes = f.readlines()
+
+def mostrar_nomes():
+    nomes = ler_nomes()
+
+    if not nomes:
+        print("Nenhum nome cadastrado.")
+        return
+
     for nome in nomes:
         print(nome.strip())
 
+
 def sair():
-    escrever_lento("Saindo do K.A.N.I.A. Até logo!", 0.05)
-    exit()
+    escrever_lento("Saindo do K.A.N.I.A. Até logo!")
+    raise SystemExit
+
 
 opcoes = {
     "1": acessar_calculadora,
     "2": adiciona_nomes,
-    "3": ler_nomes,
+    "3": mostrar_nomes,
     "4": sair
 }
 
 
-escrever_lento("Olá, Senhor! Seja bem-vindo, poderia me dizer seu nome?", 0.2)
-with open("dados/credenciais.txt", "a") as credenciais:
-    nome_autor = input("Digite seu nome: ")
-    credenciais.write(f"Nome: {nome_autor}\n")
-escrever_lento(f"Bem-vindo, {nome_autor}! É um prazer ter o senhor aqui.", 0.2)
+def main():
+    limpar()
 
-while True:
-  escrever_lento("Oque deseja fazer?")
-  opcao = input("Digite 1 para acessar a calculadora, 2 para adicionar nomes a lista, 3 para ler nomes, 4 para sair: ")
-  if opcao in opcoes:
-    opcoes[opcao]()
-  else:
-    escrever_lento("Opção inválida. Por favor, escolha uma opção válida.", 0.2)
+    texto = "Iniciando o K.A.N.I.A, aguarde um momento..."
+    escrever_lento(texto, 0.05)
+
+    escrever_lento(
+        "Olá, Senhor! Seja bem-vindo. Poderia me dizer seu nome?",
+        0.05
+    )
+
+    nome_autor = input("Digite seu nome: ")
+    salvar_credencial(nome_autor)
+
+    escrever_lento(
+        f"Bem-vindo, {nome_autor}! É um prazer ter o senhor aqui.",
+        0.05
+    )
+
+    while True:
+        limpar()
+
+        print("O que deseja fazer?")
+
+        print("""
+===== K.A.N.I.A =====
+
+1 - Acessar calculadora
+2 - Adicionar nomes
+3 - Ler nomes
+4 - Sair
+""")
+
+        opcao = input("Escolha uma opção: ")
+
+        if opcao in opcoes:
+            opcoes[opcao]()
+        else:
+            escrever_lento("Opção inválida!")
+
+        input("\nPressione ENTER para continuar...")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\nK.A.N.I.A encerrado pelo usuário.")
